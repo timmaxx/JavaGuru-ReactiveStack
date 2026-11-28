@@ -295,6 +295,68 @@
 			]
 		},
 		{
+			"name": "Create Album",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJmNzI0MTE2Mi0wMjU1LTQxYTktODg0Mi1lMDlkNzg4NDE0Y2UiLCJpYXQiOjE3OTU4ODgwMjEsImV4cCI6MTc5NTg5MTYyMX0.XhfwGr8jp_MS7nw6XJ-NCUPzbrJSutLNLATi2WnqOieoczzHO9oR1WsvGYI7ffJ8pyhSneghtItTrfqGEvmMdw",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\" : \"User javaguru@gmail.com album 1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url_albums}}/albums",
+					"host": [
+						"{{base_url_albums}}"
+					],
+					"path": [
+						"albums"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get User Albums",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJmNzI0MTE2Mi0wMjU1LTQxYTktODg0Mi1lMDlkNzg4NDE0Y2UiLCJpYXQiOjE3OTU4ODgwMjEsImV4cCI6MTc5NTg5MTYyMX0.XhfwGr8jp_MS7nw6XJ-NCUPzbrJSutLNLATi2WnqOieoczzHO9oR1WsvGYI7ffJ8pyhSneghtItTrfqGEvmMdw",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/users/f7241162-0255-41a9-8842-e09d788414ce?isAlbum=true",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"users",
+						"f7241162-0255-41a9-8842-e09d788414ce"
+					],
+					"query": [
+						{
+							"key": "isAlbum",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
 			"name": "Login",
 			"request": {
 				"method": "POST",
@@ -327,7 +389,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"firstName\" : \"Андрей\",\r\n    \"lastName\" : \"Борисов\",\r\n    \"email\" : \"javaguru8.by@gmail.com\",\r\n    \"password\" : \"qwertyuiopQWERTY\"\r\n}",
+					"raw": "{\r\n    \"firstName\" : \"Андрей\",\r\n    \"lastName\" : \"Борисов\",\r\n    \"email\" : \"javaguru.by@gmail.com\",\r\n    \"password\" : \"qwertyuiopQWERTY\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -745,6 +807,11 @@
 		{
 			"key": "base_url",
 			"value": "localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "base_url_albums",
+			"value": "localhost:8084",
 			"type": "string"
 		}
 	]

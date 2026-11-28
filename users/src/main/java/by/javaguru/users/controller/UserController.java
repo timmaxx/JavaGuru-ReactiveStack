@@ -25,7 +25,6 @@ public class UserController {
 
     @PostMapping
     public Mono<ResponseEntity<UserDto>> createUser(@RequestBody @Valid Mono<CreateUserDto> createUserDto) {
-
         return userService.createUser(createUserDto)
                 .map(userDto -> ResponseEntity
                         .status(HttpStatus.CREATED)
@@ -37,9 +36,16 @@ public class UserController {
     @GetMapping("/{userId}")
     @PreAuthorize("authentication.principal.equals(#userId.toString()) or hasRole('ROLE_ADMIN')")
 //    @PostAuthorize("returnObject.body != null and (returnObject.body.id.toString.equals(authentication.principal))")
-    public Mono<ResponseEntity<UserDto>> getUser(@PathVariable UUID userId) {
-
-        return userService.getUserById(userId)
+    public Mono<ResponseEntity<UserDto>> getUser(@PathVariable UUID userId,
+                                                 // Define additional parameters.
+                                                 // If the user requests that albums be included,
+                                                 // we will not only return data from our own database,
+                                                 // but also call the 'albums' microservice and attach the results to the response.
+                                                 @RequestParam(name = "isAlbum", required = false) Boolean isAlbum,
+                                                 // The 'albums' microservice requires a JWT token.
+                                                 // Let's extract the JWT token from the header and include it in the request to the 'albums' microservice.
+                                                 @RequestHeader(name = "Authorization") String jwt) {
+        return userService.getUserById(userId, isAlbum, jwt)
                 .map(userDto -> ResponseEntity.status(HttpStatus.OK).body(userDto))
                 .switchIfEmpty(Mono.just(ResponseEntity.status(HttpStatus.NOT_FOUND).build()));
     }
@@ -47,7 +53,6 @@ public class UserController {
     @GetMapping
     public Flux<UserDto> getUsers(@RequestParam(value = "page", defaultValue = "0") int page,
                                   @RequestParam(value = "limit", defaultValue = "50") int limit) {
-
         return userService.findAll(page, limit);
     }
 
