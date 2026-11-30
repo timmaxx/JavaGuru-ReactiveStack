@@ -779,6 +779,107 @@
 				}
 			},
 			"response": []
+		},
+		{
+			"name": "WebClient Create Album",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJmNzI0MTE2Mi0wMjU1LTQxYTktODg0Mi1lMDlkNzg4NDE0Y2UiLCJpYXQiOjE3OTYwNDgwOTYsImV4cCI6MTc5NjA1MTY5Nn0.Vk_6vyRKlaTXi3f-cknXqPkjdWLbDtldOC0-T0ibYB1spKfSN3HyIWp9ET7xUKrIsCizZBFIGvJf7DdSUbRs8g",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\" : \"User javaguru@gmail.com album from WebClient\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url_webclient}}/albums-client/albums",
+					"host": [
+						"{{base_url_webclient}}"
+					],
+					"path": [
+						"albums-client",
+						"albums"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "WebClient Update Album",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJmNzI0MTE2Mi0wMjU1LTQxYTktODg0Mi1lMDlkNzg4NDE0Y2UiLCJpYXQiOjE3OTYwNDgwOTYsImV4cCI6MTc5NjA1MTY5Nn0.Vk_6vyRKlaTXi3f-cknXqPkjdWLbDtldOC0-T0ibYB1spKfSN3HyIWp9ET7xUKrIsCizZBFIGvJf7DdSUbRs8g",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\" : \"User javaguru@gmail.com album PUT request\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url_webclient}}/albums-client/albums/f39b019a-fc74-4236-ae36-19af4080734b",
+					"host": [
+						"{{base_url_webclient}}"
+					],
+					"path": [
+						"albums-client",
+						"albums",
+						"f39b019a-fc74-4236-ae36-19af4080734b"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "WebClient Delete Album",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJmNzI0MTE2Mi0wMjU1LTQxYTktODg0Mi1lMDlkNzg4NDE0Y2UiLCJpYXQiOjE3OTYwNDgwOTYsImV4cCI6MTc5NjA1MTY5Nn0.Vk_6vyRKlaTXi3f-cknXqPkjdWLbDtldOC0-T0ibYB1spKfSN3HyIWp9ET7xUKrIsCizZBFIGvJf7DdSUbRs8g",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url_webclient}}/albums-client/albums/f39b019a-fc74-4236-ae36-19af4080734b",
+					"host": [
+						"{{base_url_webclient}}"
+					],
+					"path": [
+						"albums-client",
+						"albums",
+						"f39b019a-fc74-4236-ae36-19af4080734b"
+					]
+				}
+			},
+			"response": []
 		}
 	],
 	"event": [
@@ -812,6 +913,11 @@
 		{
 			"key": "base_url_albums",
 			"value": "localhost:8084",
+			"type": "string"
+		},
+		{
+			"key": "base_url_webclient",
+			"value": "localhost:8088",
 			"type": "string"
 		}
 	]
