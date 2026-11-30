@@ -50,7 +50,6 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(id)
                 .mapNotNull(userMapper::userEntityToUserDto)
                 .flatMap(userDto -> {
-                    //  In case isAlbum is null, we can use Boolean.TRUE.equals(isAlbum).
                     if (Boolean.TRUE.equals(isAlbum)) {
                         return includeAlbums(userDto, jwt);
                     }
@@ -61,36 +60,24 @@ public class UserServiceImpl implements UserService {
     private Mono<UserDto> includeAlbums(UserDto userDto, String jwt) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        //  And here, we’ll define the port number in the code.
-                        //  !!! Why? !!!
                         .port(8084)
                         .path("/albums")
                         .queryParam("userId", userDto.getId())
-                        //  Prepares a request.
                         .build())
-                //  Let's include the jwt token in the request.
                 .header("Authorization", jwt)
-                //  We make a call to a remote microservice.
                 .retrieve()
-                //  We will handle potential errors.
                 .onStatus(HttpStatusCode::is4xxClientError,
                         response -> Mono.error(new RuntimeException("Albums not found for user")))
                 .onStatus(HttpStatusCode::is5xxServerError,
                         response -> Mono.error(new RuntimeException("Server error while fetching albums")))
-                //  As input, we receive a ResponseEntity<AlbumDto> (from AlbumsController :: getAlbum).
-                //  However, since the ResponseEntity could contain a list of albums, we convert it into a Flux.
                 .bodyToFlux(AlbumDto.class)
                 .collectList()
-                //  We will insert the resulting list of albums into userDto.
                 .map(albums -> {
                     userDto.setAlbums(albums);
                     return userDto;
                 })
-                //  We could enhance the error handling in GlobalExceptionHandler, but for now, let’s leave it here.
                 .onErrorResume(e -> {
-                    //  Writing to the logger.
                     logger.error("Error fetching albums: ", e);
-                    //  And we return an empty list of albums.
                     return Mono.just(userDto);
                 });
     }

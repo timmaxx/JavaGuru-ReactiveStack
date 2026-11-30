@@ -16,7 +16,6 @@ public class UserDto {
     private String lastName;
     private String email;
 
-    //  Since the list can be null, we use JsonInclude to handle cases where it is not null, as a safeguard.
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private List<AlbumDto> albums;
 
