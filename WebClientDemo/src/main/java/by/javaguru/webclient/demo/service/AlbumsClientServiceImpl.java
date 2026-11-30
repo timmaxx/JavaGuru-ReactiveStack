@@ -20,9 +20,6 @@ public class AlbumsClientServiceImpl implements AlbumsClientService {
     @Override
     public Flux<AlbumDto> getAlbums(String jwt) {
         return webClient.get()
-                //  Здесь и ниже "/albums" - это то, что определено в сервисе photo-albums в классе AlbumsController
-                //  в @RequestMapping("/albums").
-                //  Т.е. мы крутим ручки контроллера в сервисе photo-albums.
                 .uri("/albums")
                 .header("Authorization",jwt)
                 .retrieve()
