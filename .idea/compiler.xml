@@ -11,7 +11,7 @@
         <module name="JSWebClient" />
         <module name="photo-albums" />
       </profile>
-      <profile name="Annotation profile for photo-albums" enabled="true">
+      <profile name="Annotation profile for users" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -28,6 +28,7 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="JSWebClient" options="-parameters" />
       <module name="ReactiveFirstProject" options="-parameters" />
+      <module name="WebClientDemo" options="-parameters" />
       <module name="photo-albums" options="-parameters" />
       <module name="users" options="-parameters" />
     </option>
