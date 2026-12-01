@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,13 +37,21 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Mono<UserDto> createUser(Mono<CreateUserDto> createUserDtoMono) {
+        Mono<String> currentUserIdMono = ReactiveSecurityContextHolder.getContext()
+                .map(ctx -> ctx.getAuthentication().getName());
+
         return createUserDtoMono
                 .map(userMapper::createUserDtoToUserEntity)
                 .publishOn(Schedulers.boundedElastic())
                 .doOnNext(e -> e.setPassword(passwordEncoder.encode(e.getPassword())))
                 .flatMap(userRepository::save)
                 .map(userMapper::userEntityToUserDto)
-                .doOnSuccess(usersSink::tryEmitNext);
+                // Асинхронная фильтрация: проверяем условие, когда придет currentUserId
+                .filterWhen(userDto -> currentUserIdMono
+                        .map(currentUserId -> userDto.getId().equals(currentUserId))
+                        .defaultIfEmpty(false) // если пользователь не авторизован — отфильтровываем
+                )
+                .doOnNext(usersSink::tryEmitNext);
     }
 
     @Override
