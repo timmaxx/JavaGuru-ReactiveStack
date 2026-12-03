@@ -1,2 +1,8 @@
 Here you can read a JWT token and, by providing the private key, verify the token's signature.
 https://www.jwt.io/
+
+
+Alternative task for HW 3.20.x ("Personalized SSE stream /users/stream/me").
+
+Authenticate as an existing user (User 1) and connect to the SSE endpoint (/users/stream/me).
+If anyone (whether it be User 2 or User 1 themselves) accesses User 1's data, a corresponding notification must be sent via the SSE stream.
