@@ -18,4 +18,6 @@ public interface UserService extends ReactiveUserDetailsService {
 
     Flux<UserDto> streamUser();
 
+    Flux<UserDto> streamUserMe();
+
 }

@@ -35,7 +35,6 @@ public class UserController {
 
     @GetMapping("/{userId}")
     @PreAuthorize("authentication.principal.equals(#userId.toString()) or hasRole('ROLE_ADMIN')")
-//    @PostAuthorize("returnObject.body != null and (returnObject.body.id.toString.equals(authentication.principal))")
     public Mono<ResponseEntity<UserDto>> getUser(@PathVariable UUID userId,
                                                  @RequestParam(name = "isAlbum", required = false) Boolean isAlbum,
                                                  @RequestHeader(name = "Authorization") String jwt) {
@@ -53,6 +52,12 @@ public class UserController {
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<UserDto> streamUsers() {
         return userService.streamUser();
+    }
+
+    //  Определим новый endpoint.
+    @GetMapping(value = "/stream/me", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<UserDto> streamUserMe() {
+        return userService.streamUserMe();
     }
 
 }
