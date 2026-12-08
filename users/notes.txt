@@ -1,2 +1,15 @@
 Here you can read a JWT token and, by providing the private key, verify the token's signature.
 https://www.jwt.io/
+
+
+Сейчас, если нет событий — соединение может закрыться (proxy / nginx / browser).
+
+Нужно:
+Добавить heartbeat каждые 15 секунд.
+
+Подсказка:
+Flux.interval(Duration.ofSeconds(15))
+    .map(tick -> new UserDto()) // либо отдельный heartbeat event
+
+И объединить:
+Flux.merge(usersFlux, heartbeatFlux)
