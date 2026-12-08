@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -95,6 +96,20 @@ public class UserServiceImpl implements UserService {
         return usersSink.asFlux()
                 .publish()
                 .autoConnect(1);
+    }
+
+    @Override
+    public Flux<UserDto> streamMe() {
+        return ReactiveSecurityContextHolder.getContext()
+                .map(ctx -> ctx.getAuthentication().getPrincipal().toString()) // userId из JWT
+                .flatMapMany(currentUserId ->
+                        usersSink.asFlux()
+                                .filter(userDto -> userDto != null
+                                        && userDto.getId() != null
+                                        && userDto.getId().toString().equals(currentUserId))
+                                .publish()
+                                .autoConnect(1)
+                );
     }
 
     @Override
