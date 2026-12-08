@@ -6,3 +6,21 @@ Alternative task for HW 3.20.x ("Personalized SSE stream /users/stream/me").
 
 Authenticate as an existing user (User 1) and connect to the SSE endpoint (/users/stream/me).
 If anyone (whether it be User 2 or User 1 themselves) accesses User 1's data, a corresponding notification must be sent via the SSE stream.
+
+
+How this works in practice:
+
+1. A user (e.g., `userId = "user-42"`) who wants to receive notifications about actions performed on their data (reading, editing, or deleting) proceeds as follows:
+1.1. He authenticates and obtain their token.
+1.2. He initiates a GET request to `/users/stream/me`, providing their JWT token.
+1.3. Within the `streamUserMe()` method, `ReactiveSecurityContextHolder` retrieves the user's ID (`myUserId = "user-42"`) at the time of connection and applies a specific `.filter(...)` to the `auditSink.asFlux()` stream.
+
+2. Another user (e.g., `"admin-1"`) performs an action:
+2.1. He authenticates and obtain their token.
+2.2. He calls `GET /users/user-42` or `PUT /users/user-42`.
+2.3. The service emits a `UserAuditEvent("user-42", "READ", "admin-1", ...)` event into the `auditSink`.
+
+3. Other users connected via SSE will not see this event (as their respective filters will discard it), while the user with `userId = "user-42"` will instantly receive the notification through their open SSE stream.
+
+Important: Ensure that the `/users/stream/me` endpoint is protected by `.authenticated()` in your `SecurityConfig`.
+This guarantees that the user's token is available within the `ReactiveSecurityContextHolder` at the moment of connection.

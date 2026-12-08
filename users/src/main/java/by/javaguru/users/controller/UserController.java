@@ -2,6 +2,7 @@ package by.javaguru.users.controller;
 
 import by.javaguru.users.service.UserService;
 import by.javaguru.users.service.dto.CreateUserDto;
+import by.javaguru.users.service.dto.UserAuditEvent;
 import by.javaguru.users.service.dto.UserDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +36,6 @@ public class UserController {
 
     @GetMapping("/{userId}")
     @PreAuthorize("authentication.principal.equals(#userId.toString()) or hasRole('ROLE_ADMIN')")
-//    @PostAuthorize("returnObject.body != null and (returnObject.body.id.toString.equals(authentication.principal))")
     public Mono<ResponseEntity<UserDto>> getUser(@PathVariable UUID userId,
                                                  @RequestParam(name = "isAlbum", required = false) Boolean isAlbum,
                                                  @RequestHeader(name = "Authorization") String jwt) {
@@ -53,6 +53,14 @@ public class UserController {
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<UserDto> streamUsers() {
         return userService.streamUser();
+    }
+
+    //  We define another endpoint.
+    //  However, unlike "/stream," we do not include it in the WebSecurity list of endpoints that require authentication.
+    //  This means that when accessing it, you will need to provide a token in the headers (unlike with "/stream").
+    @GetMapping(value = "/stream/me", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<UserAuditEvent> streamUserMe() {
+        return userService.streamUserMe();
     }
 
 }
