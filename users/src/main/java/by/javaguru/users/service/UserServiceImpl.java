@@ -15,13 +15,18 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 import reactor.core.scheduler.Schedulers;
+import reactor.util.retry.Retry;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.UUID;
+
+import static reactor.netty.http.HttpConnectionLiveness.log;
 
 @Service
 @RequiredArgsConstructor
@@ -91,10 +96,27 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    //  Не уверен, что выполнено:
+    //  Нужно добавить:
+    //  - Если после retry ошибка — вернуть пользователя без альбомов.
     public Flux<UserDto> streamUser() {
         return usersSink.asFlux()
                 .publish()
-                .autoConnect(1);
+                .autoConnect(1)
+                .retryWhen(
+                        //  Retry (2 раза,
+                        Retry.fixedDelay(2, Duration.ofSeconds(1))
+                                .filter(ex -> ex instanceof WebClientResponseException &&
+                                        ((WebClientResponseException) ex)
+                                                .getStatusCode()
+                                                //  только для 5xx).
+                                                .is5xxServerError()
+                                )
+                                //  Логирование retry.
+                                .doBeforeRetry(signal -> log.warn("Retrying albums call..."))
+                )
+                //  Timeout (3 секунды)
+                .timeout(Duration.ofSeconds(3));
     }
 
     @Override
