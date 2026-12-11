@@ -14,6 +14,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.UUID;
 
 @RestController
@@ -52,7 +53,16 @@ public class UserController {
 
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<UserDto> streamUsers() {
-        return userService.streamUser();
+        Flux<UserDto> usersFlux = userService.streamUser();
+        //  До этого, если нет событий — соединение может закрыться (proxy / nginx / browser).
+        //  Добавить heartbeat каждые 15 секунд.
+        Flux<UserDto> heartbeatFlux = Flux
+                .interval(Duration.ofSeconds(15))
+                .map(tick -> null)
+                ;
+        return
+                //  И объединить:
+                Flux.merge(usersFlux, heartbeatFlux);
     }
 
 }
