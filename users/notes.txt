@@ -1,2 +1,19 @@
 Here you can read a JWT token and, by providing the private key, verify the token's signature.
 https://www.jwt.io/
+
+
+Нужно добавить:
+- Timeout (3 секунды);
+- Retry (2 раза, только для 5xx);
+- Логирование retry;
+- Если после retry ошибка — вернуть пользователя без альбомов.
+
+Подсказка:
+
+.retryWhen(
+    Retry.fixedDelay(2, Duration.ofSeconds(1))
+         .filter(ex -> ex instanceof WebClientResponseException &&
+                       ((WebClientResponseException) ex).getStatusCode().is5xxServerError())
+         .doBeforeRetry(signal -> log.warn("Retrying albums call..."))
+)
+.timeout(Duration.ofSeconds(3))
