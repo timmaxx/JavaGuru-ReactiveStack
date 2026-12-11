@@ -20,6 +20,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 import reactor.core.scheduler.Schedulers;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -91,10 +92,19 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    //  heartbeat + merge (без смены типа).
+    //  Но лучше перейти на ServerSentEvent<?> это можно сделать в четвертой задаче этого модуля: Типизированные SSE.
+    //  Минус этого варианта: heartbeat выглядит как “пустой пользователь”. Лучше сделать heartbeat отдельным типом SSE события.
     public Flux<UserDto> streamUser() {
-        return usersSink.asFlux()
+        Flux<UserDto> usersEvents = usersSink.asFlux()
                 .publish()
                 .autoConnect(1);
+
+        //  Делаем heartbeat как “пустой” UserDto:
+        Flux<UserDto> heartbeat = Flux.interval(Duration.ofSeconds(15))
+                .map(tick -> new UserDto());    //  "пустой" heartbeat.
+
+        return Flux.merge(usersEvents, heartbeat);
     }
 
     @Override
