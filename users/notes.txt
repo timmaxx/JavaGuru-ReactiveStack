@@ -1,2 +1,20 @@
 Here you can read a JWT token and, by providing the private key, verify the token's signature.
 https://www.jwt.io/
+
+
+Персонализированный SSE поток /users/stream/me
+
+Сделать endpoint, который стримит только события, относящиеся к текущему пользователю (ID берём из ReactiveSecurityContextHolder).
+
+Подсказки:
+
+В createUser() у нас уже есть:
+    .doOnSuccess(usersSink::tryEmitNext);
+
+Вместо того чтобы стримить всем нужно отфильтровать поток:
+    usersSink.asFlux()
+        .filter(userDto -> userDto.getId().equals(currentUserId))
+
+currentUserId получить через:
+    ReactiveSecurityContextHolder.getContext()
+        .map(ctx -> ctx.getAuthentication().getName())
