@@ -55,4 +55,9 @@ public class UserController {
         return userService.streamUser();
     }
 
+    @GetMapping(value = "/stream/me", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<UserDto> streamMe() {
+        return userService.streamMe();
+    }
+
 }
