@@ -1,2 +1,20 @@
 Here you can read a JWT token and, by providing the private key, verify the token's signature.
 https://www.jwt.io/
+
+
+Типизированные SSE события: USER_CREATED / USER_UPDATED / HEARTBEAT
+
+Сейчас стримится только UserDto.
+
+Нужно:
+
+Сделать SSE события типизированными:
+- USER_CREATED
+- USER_UPDATED
+- HEARTBEAT
+
+Подсказка:
+
+ServerSentEvent.builder(payload)
+    .event("USER_CREATED")
+    .build();
