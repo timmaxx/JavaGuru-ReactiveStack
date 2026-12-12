@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,7 +31,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
-    private final Sinks.Many<UserDto> usersSink;
+    private final Sinks.Many<ServerSentEvent<UserDto>> usersSink;
     private final WebClient webClient;
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -42,7 +43,10 @@ public class UserServiceImpl implements UserService {
                 .doOnNext(e -> e.setPassword(passwordEncoder.encode(e.getPassword())))
                 .flatMap(userRepository::save)
                 .map(userMapper::userEntityToUserDto)
-                .doOnSuccess(usersSink::tryEmitNext);
+                .doOnSuccess(userDto -> usersSink.tryEmitNext(
+                        ServerSentEvent.builder(userDto).event("USER_CREATED").build())
+                )
+        ;
     }
 
     @Override
@@ -91,7 +95,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Flux<UserDto> streamUser() {
+    public Flux<ServerSentEvent<UserDto>> streamUser() {
         return usersSink.asFlux()
                 .publish()
                 .autoConnect(1);

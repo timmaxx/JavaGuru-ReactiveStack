@@ -8,12 +8,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.UUID;
 
 @RestController
@@ -51,8 +53,17 @@ public class UserController {
     }
 
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<UserDto> streamUsers() {
-        return userService.streamUser();
+    public Flux<ServerSentEvent<UserDto>> streamUsers() {
+        Flux<ServerSentEvent<UserDto>> usersFlux = userService.streamUser();
+        //  Добавить heartbeat каждые 15 секунд.
+        Flux<ServerSentEvent<UserDto>> heartbeatFlux = Flux
+                .interval(Duration.ofSeconds(15))
+                .map(tick -> ServerSentEvent.builder(new UserDto())
+                        .event("HEARTBEAT")
+                        .build());
+        return
+                //  И объединить:
+                Flux.merge(usersFlux, heartbeatFlux);
     }
 
 }

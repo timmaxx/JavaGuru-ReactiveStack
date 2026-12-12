@@ -2,6 +2,7 @@ package by.javaguru.users.service;
 
 import by.javaguru.users.service.dto.CreateUserDto;
 import by.javaguru.users.service.dto.UserDto;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -16,6 +17,6 @@ public interface UserService extends ReactiveUserDetailsService {
 
     Flux<UserDto> findAll(int page, int limit);
 
-    Flux<UserDto> streamUser();
+    Flux<ServerSentEvent<UserDto>> streamUser();
 
 }
