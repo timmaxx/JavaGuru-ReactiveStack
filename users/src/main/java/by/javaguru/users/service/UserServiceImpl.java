@@ -19,7 +19,9 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 import reactor.core.scheduler.Schedulers;
+import reactor.util.retry.Retry;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.UUID;
 
@@ -72,10 +74,34 @@ public class UserServiceImpl implements UserService {
                         response -> Mono.error(new RuntimeException("Server error while fetching albums")))
                 .bodyToFlux(AlbumDto.class)
                 .collectList()
+
+                //  ✅ timeout
+                .timeout(Duration.ofSeconds(3))
+
+                //  ✅ retry только для 5xx (в вашем коде 5xx превращается в RuntimeException,
+                //  поэтому ниже фильтруем по message.
+                //  Если хочешь прям идеально — см. примечание ниже.)
+                //  Примечание:
+                //      Чтобы retry был “чистым”, лучше ретраить по WebClientResponseException 5xx, а не по тексту.
+                //      Для этого вместо retrieve().onStatus(... RuntimeException ...)
+                //      можно использовать exchangeToFlux и кидать WebClientResponseException (или свой тип исключения).
+                .retryWhen(
+                        Retry.fixedDelay(2, Duration.ofSeconds(1))
+                                .filter(ex -> ex.getMessage() != null
+                                        && ex.getMessage().contains("Server error while fetching albums"))
+                                .doBeforeRetry(signal ->
+                                        logger.warn("Retry albums call for userId={} attempt={}",
+                                                userDto.getId(), signal.totalRetriesInARow() + 1)
+                                )
+                )
+
+                // ✅ обогащаем userDto
                 .map(albums -> {
                     userDto.setAlbums(albums);
                     return userDto;
                 })
+
+                // ✅ fallback как у вас
                 .onErrorResume(e -> {
                     logger.error("Error fetching albums: ", e);
                     return Mono.just(userDto);
