@@ -3,9 +3,13 @@ package by.javaguru.users.service.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
+//  В реальном коде добавлять аннотации для тестирования - не хорошо.
+//  Но @AllArgsConstructor или @Builder должны были быть у нормального класса, поэтому сейчас делаем.
+@AllArgsConstructor
 public class CreateUserDto {
 
     @NotBlank(message = "Имя обязательно для заполнения")
