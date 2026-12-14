@@ -1,5 +1,7 @@
 package by.javaguru.users.controller;
 
+import by.javaguru.users.config.WebSecurity;
+import by.javaguru.users.service.JwtService;
 import by.javaguru.users.service.UserService;
 import by.javaguru.users.service.dto.CreateUserDto;
 import by.javaguru.users.service.dto.UserDto;
@@ -7,7 +9,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
@@ -33,7 +37,21 @@ import static org.mockito.Mockito.*;
 //          DataSource / JPA / Mongo
 //          Security (по умолчанию)
 @WebFluxTest(UserController.class)
+//  Если стоит задача проверять тесты с реальным секьюрити, то можем сделать импорт конфигурации для основного кода.
+//  Если такой задачи нет, то без этого импорта.
+//  Но если не проходит из-за проблем аутентификации, то тогда пишем свою конфигурацию и импортируем сюда.
+//  А там делаем отключение CSRF и permitAll().
+//  Попробуем сейчас  использовать конфигурацию для основного кода.
+@Import(WebSecurity.class)
 class UserControllerTest {
+
+    //  Поскольку мы использовали WebSecurity.class, необходимо сделать такую заглушку.
+    @MockitoBean
+    ReactiveAuthenticationManager authenticationManager;
+
+    //  Поскольку мы использовали WebSecurity.class, необходимо сделать такую заглушку.
+    @MockitoBean
+    JwtService jwtService;
 
     //  Подменим бин на заглушку.
     @MockitoBean
