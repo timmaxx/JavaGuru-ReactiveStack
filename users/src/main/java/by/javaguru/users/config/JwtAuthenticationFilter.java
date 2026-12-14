@@ -62,4 +62,5 @@ public class JwtAuthenticationFilter implements WebFilter {
     private Mono<Boolean> validateToken(String token) {
         return jwtService.validateJwt(token);
     }
+
 }

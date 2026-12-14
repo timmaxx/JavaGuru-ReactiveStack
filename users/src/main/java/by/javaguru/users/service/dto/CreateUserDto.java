@@ -7,8 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
-//  В реальном коде добавлять аннотации для тестирования - не хорошо.
-//  Но @AllArgsConstructor или @Builder должны были быть у нормального класса, поэтому сейчас делаем.
 @AllArgsConstructor
 public class CreateUserDto {
 

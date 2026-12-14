@@ -24,12 +24,8 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping
-    public Mono<ResponseEntity<UserDto>> createUser(
-            //  Теперь @Valid стоит перед CreateUserDto и валидироваться createUserDto будет.
-            @RequestBody @Valid CreateUserDto createUserDto) {
-        return userService
-                //  Но делать Mono будем здесь. Мы не потеряем реактивность.
-                .createUser(Mono.just(createUserDto))
+    public Mono<ResponseEntity<UserDto>> createUser(@RequestBody @Valid CreateUserDto createUserDto) {
+        return userService.createUser(Mono.just(createUserDto))
                 .map(userDto -> ResponseEntity
                         .status(HttpStatus.CREATED)
                         .location(URI.create("/users/" + userDto.getId()))
@@ -39,7 +35,6 @@ public class UserController {
 
     @GetMapping("/{userId}")
     @PreAuthorize("authentication.principal.equals(#userId.toString()) or hasRole('ROLE_ADMIN')")
-//    @PostAuthorize("returnObject.body != null and (returnObject.body.id.toString.equals(authentication.principal))")
     public Mono<ResponseEntity<UserDto>> getUser(@PathVariable UUID userId,
                                                  @RequestParam(name = "isAlbum", required = false) Boolean isAlbum,
                                                  @RequestHeader(name = "Authorization") String jwt) {
