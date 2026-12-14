@@ -24,7 +24,9 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping
-    public Mono<ResponseEntity<UserDto>> createUser(@RequestBody @Valid Mono<CreateUserDto> createUserDto) {
+    public Mono<ResponseEntity<UserDto>> createUser(
+            //  Поскольку @Valid стоит перед Mono, валидироваться createUserDto не будет!
+            @RequestBody @Valid Mono<CreateUserDto> createUserDto) {
         return userService.createUser(createUserDto)
                 .map(userDto -> ResponseEntity
                         .status(HttpStatus.CREATED)

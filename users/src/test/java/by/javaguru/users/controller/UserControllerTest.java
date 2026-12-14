@@ -1,7 +1,5 @@
 package by.javaguru.users.controller;
 
-import by.javaguru.users.config.WebSecurity;
-import by.javaguru.users.service.JwtService;
 import by.javaguru.users.service.UserService;
 import by.javaguru.users.service.dto.CreateUserDto;
 import by.javaguru.users.service.dto.UserDto;
@@ -9,9 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
@@ -42,16 +38,16 @@ import static org.mockito.Mockito.*;
 //  Но если не проходит из-за проблем аутентификации, то тогда пишем свою конфигурацию и импортируем сюда.
 //  А там делаем отключение CSRF и permitAll().
 //  Попробуем сейчас  использовать конфигурацию для основного кода.
-@Import(WebSecurity.class)
+//  @Import(WebSecurity.class)
 class UserControllerTest {
 
     //  Поскольку мы использовали WebSecurity.class, необходимо сделать такую заглушку.
-    @MockitoBean
-    ReactiveAuthenticationManager authenticationManager;
+    //@MockitoBean
+    //ReactiveAuthenticationManager authenticationManager;
 
     //  Поскольку мы использовали WebSecurity.class, необходимо сделать такую заглушку.
-    @MockitoBean
-    JwtService jwtService;
+    //@MockitoBean
+    //JwtService jwtService;
 
     //  Подменим бин на заглушку.
     @MockitoBean
@@ -121,6 +117,31 @@ class UserControllerTest {
         //  Проверим, что у userService вызывался ровно 1 раз метод createUser() с типом Mono<CreateUserDto>.
         //  Warning:(105, 58) Explicit type arguments can be inferred
         verify(userService, times(1)).createUser(Mockito.<Mono<CreateUserDto>>any());
+    }
+
+    @Test
+        //  Так тест не сработает: см. комментарии к
+        //  UserController :: public Mono<ResponseEntity<UserDto>> createUser(
+        //  @RequestBody @Valid Mono<CreateUserDto> createUserDto)
+    void testCreateUser_withInvalidRequest_returnsBadRequest() {
+        // Arrange
+        CreateUserDto invalidRequest = new CreateUserDto(
+                "Андрей",
+                "Борисов",
+                "javaguru.by@gmail.com",
+                //  Именно из-за пароля (здесь он слишком мал) не должна пройти валидация.
+                "qwerty");
+
+        // Act & Assert
+        webTestClient
+                .post()
+                .uri("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(invalidRequest)
+                .exchange()
+                .expectStatus().isBadRequest();
+
+        verify(userService, never()).createUser(any());
     }
 
 }
