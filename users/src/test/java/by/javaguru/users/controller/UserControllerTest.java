@@ -144,4 +144,26 @@ class UserControllerTest {
         verify(userService, never()).createUser(any());
     }
 
+    @Test
+    void testCreateUser_withEmptyFirstName_returnsBadRequest() {
+        // Arrange
+        CreateUserDto invalidRequest = new CreateUserDto(
+                "", // Empty first name
+                "Борисов",
+                "javaguru.by@gmail.com",
+                "qwertyuiop"
+        );
+
+        // Act & Assert
+        webTestClient
+                .post()
+                .uri("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(invalidRequest)
+                .exchange()
+                .expectStatus().isBadRequest();
+
+        verify(userService, never()).createUser(any());
+    }
+
 }
