@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -164,6 +165,36 @@ class UserControllerTest {
                 .expectStatus().isBadRequest();
 
         verify(userService, never()).createUser(any());
+    }
+
+    @Test
+    void testCreateUser_whenServiceThrowsException_returnsInternalServerErrorWithExpectedStructure() {
+        // Arrange
+        CreateUserDto validRequest = new CreateUserDto(
+                "Андрей",
+                "Борисов",
+                "javaguru.by@gmail.com",
+                "qwertyuiop");
+
+        //  Смоделируем ситуацию, когда запрос валидный, но сервис возвращает исключение.
+        when(userService.createUser(any()))
+                .thenReturn(Mono.error(new RuntimeException("Service error")));
+
+        // Act & Assert
+        webTestClient
+                .post()
+                .uri("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(validRequest)
+                .exchange()
+                .expectStatus().isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
+                .expectBody()
+                //  В вернувшемся JSON должно быть определённые поля с определёнными значениями:
+                .jsonPath("$.instance").isEqualTo("/users")
+                .jsonPath("$.status").isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .jsonPath("$.detail").isEqualTo("Service error");
+
+        verify(userService, times(1)).createUser(any());
     }
 
 }
