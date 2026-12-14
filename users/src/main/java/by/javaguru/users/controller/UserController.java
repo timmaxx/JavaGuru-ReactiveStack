@@ -25,9 +25,11 @@ public class UserController {
 
     @PostMapping
     public Mono<ResponseEntity<UserDto>> createUser(
-            //  Поскольку @Valid стоит перед Mono, валидироваться createUserDto не будет!
-            @RequestBody @Valid Mono<CreateUserDto> createUserDto) {
-        return userService.createUser(createUserDto)
+            //  Теперь @Valid стоит перед CreateUserDto и валидироваться createUserDto будет.
+            @RequestBody @Valid CreateUserDto createUserDto) {
+        return userService
+                //  Но делать Mono будем здесь. Мы не потеряем реактивность.
+                .createUser(Mono.just(createUserDto))
                 .map(userDto -> ResponseEntity
                         .status(HttpStatus.CREATED)
                         .location(URI.create("/users/" + userDto.getId()))

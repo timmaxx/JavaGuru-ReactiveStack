@@ -120,7 +120,7 @@ class UserControllerTest {
     }
 
     @Test
-        //  Так тест не сработает: см. комментарии к
+        //  Теперь тест сработает: см. комментарии к
         //  UserController :: public Mono<ResponseEntity<UserDto>> createUser(
         //  @RequestBody @Valid Mono<CreateUserDto> createUserDto)
     void testCreateUser_withInvalidRequest_returnsBadRequest() {
