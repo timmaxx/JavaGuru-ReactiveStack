@@ -14,10 +14,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
+import reactor.test.StepVerifier;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -88,13 +88,17 @@ class UserServiceImplTest {
         Mono<UserDto> result = userService.createUser(Mono.just(createUserDto));
 
         //  Assert
-        //  Блокируем поток. И дожидаемся, когда придёт ответ.
-        UserDto userDto = result.block();
-        //  И тогда делаем несколько assertEquals.
-        assertEquals(savedEntity.getId(), userDto.getId());
-        assertEquals(savedEntity.getFirstName(), userDto.getFirstName());
-        assertEquals(savedEntity.getLastName(), userDto.getLastName());
-        assertEquals(savedEntity.getEmail(), userDto.getEmail());
+        //  StepVerifier - класс, использующийся для неблокирующего реактивного стека.
+        StepVerifier.create(result)
+                //  Ожидаем прихода элемента.
+                .expectNextMatches(
+                        //  И сравниваем полученный и ожидаемый элементы по полям.
+                        userDto -> userDto.getId().equals(savedEntity.getId()) &&
+                        userDto.getFirstName().equals(savedEntity.getFirstName()) &&
+                        userDto.getLastName().equals(savedEntity.getLastName()) &&
+                        userDto.getEmail().equals(savedEntity.getEmail()))
+                //  Убеждаемся, что поток был успешно завершён.
+                .verifyComplete();
 
         //  Проверим, что userRepository был вызван ровно 1 раз
         verify(userRepository, times(1)).save(any(UserEntity.class));
