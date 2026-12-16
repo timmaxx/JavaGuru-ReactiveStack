@@ -1,0 +1,103 @@
+package by.javaguru.users.service;
+
+import by.javaguru.users.data.UserEntity;
+import by.javaguru.users.data.UserRepository;
+import by.javaguru.users.service.dto.CreateUserDto;
+import by.javaguru.users.service.dto.UserDto;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+import reactor.core.publisher.Sinks;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+//  Чтобы @Mock могли работать.
+@ExtendWith(MockitoExtension.class)
+class UserServiceImplTest {
+
+    //  Эти тесты будем делать ещё более изолированными. И даже SpringFramework исключать из тестирования.
+
+    //  Поэтому сделаем заглушки на объекты.
+    //  Эта аннотация не из SpringFramework.
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private WebClient webClient;
+
+    private UserMapper userMapper;
+
+    private Sinks.Many<UserDto> userSink;
+
+    private UserServiceImpl userService;
+
+    @BeforeEach
+    //  Инициализируем переменные, которые мы не меняли на заглушки.
+    void setUP() {
+        userMapper = Mappers.getMapper(UserMapper.class);
+        userSink = Sinks.many().multicast().onBackpressureBuffer();
+        userService = new UserServiceImpl(userRepository, userMapper, passwordEncoder, userSink, webClient);
+    }
+
+    @Test
+    //  Именование тестового метода. Состоит из трёх частей:
+    //  1. Что тестируем - testCreateUser
+    //  2. Какие входные данные - withValidRequest
+    //  3. Что ожидаем получить - returns CreatedUserDetails
+    void testCreateUser_withValidRequest_returnsCreatedUserDetails() {
+
+        //  Arrange
+        CreateUserDto createUserDto = new CreateUserDto(
+                "Андрей",
+                "Борисов",
+                "javaguru.by@gmail.com",
+                "qwertyuiop");
+
+        UserEntity savedEntity = new UserEntity(
+                UUID.randomUUID(),
+                createUserDto.getFirstName(),
+                createUserDto.getLastName(),
+                createUserDto.getEmail(),
+                createUserDto.getPassword()
+        );
+
+        //  Кодировать пароль нам не нужно,
+        when(passwordEncoder.encode(any()))
+                //  поэтому при кодировании будем возвращать константную строку (stub - заглушка).
+                .thenReturn("encodedPassword");
+
+        //  Когда у userRepository будет вызываться метод save с параметром UserEntity,
+        when(userRepository.save(any(UserEntity.class)))
+                //  будем возвращать savedEntity (stub - заглушка).
+                .thenReturn(Mono.just(savedEntity));
+
+        //  Act
+        Mono<UserDto> result = userService.createUser(Mono.just(createUserDto));
+
+        //  Assert
+        //  Блокируем поток. И дожидаемся, когда придёт ответ.
+        UserDto userDto = result.block();
+        //  И тогда делаем несколько assertEquals.
+        assertEquals(savedEntity.getId(), userDto.getId());
+        assertEquals(savedEntity.getFirstName(), userDto.getFirstName());
+        assertEquals(savedEntity.getLastName(), userDto.getLastName());
+        assertEquals(savedEntity.getEmail(), userDto.getEmail());
+
+        //  Проверим, что userRepository был вызван ровно 1 раз
+        verify(userRepository, times(1)).save(any(UserEntity.class));
+    }
+
+}

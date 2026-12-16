@@ -21,9 +21,13 @@ import static org.mockito.Mockito.*;
 @WebFluxTest(UserController.class)
 class UserControllerTest {
 
+    //  Эта аннотация от SpringFramework, поэтому такой вид тестирования может показаться не юнит-тестами,
+    //  а интеграционным. Формально так и есть. Но исходя из того, что проект написан для SpringFramework,
+    //  такие тесты всё-же можно считать юнит-тестами.
     @MockitoBean
     private UserService userService;
 
+    //  Эта аннотация тоже от SpringFramework, см. выше.
     @Autowired
     private WebTestClient webTestClient;
 
