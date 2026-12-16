@@ -12,6 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 import reactor.test.StepVerifier;
@@ -102,6 +103,42 @@ class UserServiceImplTest {
 
         //  Проверим, что userRepository был вызван ровно 1 раз
         verify(userRepository, times(1)).save(any(UserEntity.class));
+    }
+
+    @Test
+    void testCreateUser_withValidRequest_EmitsEventToSink() {
+        //  Arrange
+        CreateUserDto createUserDto = new CreateUserDto(
+                "Андрей",
+                "Борисов",
+                "javaguru.by@gmail.com",
+                "qwertyuiop");
+
+        UserEntity savedEntity = new UserEntity();
+        savedEntity.setId(UUID.randomUUID());
+        savedEntity.setFirstName("Андрей");
+        savedEntity.setLastName("Борисов");
+        savedEntity.setEmail("javaguru.by@gmail.com");
+        savedEntity.setPassword("encodedPassword");
+
+        when(passwordEncoder.encode(any())).thenReturn("encodedPassword");
+        when(userRepository.save(any(UserEntity.class))).thenReturn(Mono.just(savedEntity));
+
+        //  Subscribe to the sink before triggering the service call.
+        Flux<UserDto> sinkFlux = userSink.asFlux();
+
+        //  Act & Assert
+        StepVerifier.create(
+                        userService.createUser(Mono.just(createUserDto))
+                                .thenMany(userSink.asFlux().take(1))
+                )
+                .expectNextMatches(userDto ->
+                        userDto.getId().equals(savedEntity.getId()) &&
+                                userDto.getFirstName().equals(savedEntity.getFirstName()) &&
+                                userDto.getLastName().equals(savedEntity.getLastName()) &&
+                                userDto.getEmail().equals(savedEntity.getEmail())
+                )
+                .verifyComplete();
     }
 
 }
