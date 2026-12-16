@@ -2,6 +2,7 @@ package by.javaguru.users.service;
 
 import by.javaguru.users.data.UserEntity;
 import by.javaguru.users.data.UserRepository;
+import by.javaguru.users.service.dto.AlbumDto;
 import by.javaguru.users.service.dto.CreateUserDto;
 import by.javaguru.users.service.dto.UserDto;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +19,9 @@ import reactor.core.publisher.Sinks;
 import reactor.test.StepVerifier;
 
 import java.util.UUID;
+import java.util.function.Function;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -170,6 +173,65 @@ class UserServiceImplTest {
 
         //  Verify that WebClient is not invoked when include is null.
         verify(webClient, never()).get();
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void testGetUserById_withIncludeAlbums_returnsAlbums() {
+        //  Arrange
+        UUID userId = UUID.randomUUID();
+        String jwt = "valid-jwt";
+
+        //  1. Setup UserEntity
+        UserEntity userEntity = new UserEntity();
+        userEntity.setId(userId);
+        userEntity.setFirstName("Андрей");
+        userEntity.setLastName("Борисов");
+        userEntity.setEmail("test@test.com");
+        userEntity.setPassword("encodedPassword");
+
+        //  2. Mock repository response
+        when(userRepository.findById(userId)).thenReturn(Mono.just(userEntity));
+
+        //  3. Mock WebClient response with albums
+        WebClient.RequestHeadersUriSpec getSpec = mock(WebClient.RequestHeadersUriSpec.class);
+        WebClient.RequestHeadersSpec headersSpec = mock(WebClient.RequestHeadersSpec.class);
+        WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+
+        when(webClient.get()).thenReturn(getSpec);
+        when(getSpec.uri(any(Function.class))).thenReturn(headersSpec);
+        when(headersSpec.header(eq("Authorization"), eq(jwt))).thenReturn(headersSpec);
+        when(headersSpec.retrieve()).thenReturn(responseSpec);
+        when(responseSpec.onStatus(any(), any())).thenReturn(responseSpec);
+
+        //  Explicitly return test albums
+        AlbumDto album1 = new AlbumDto("album1", "Summer Vacation");
+        AlbumDto album2 = new AlbumDto("album2", "Family Reunion");
+        when(responseSpec.bodyToFlux(AlbumDto.class)).thenReturn(Flux.just(album1, album2));
+
+        //  Act
+        Mono<UserDto> result = userService.getUserById(userId, true, jwt);
+
+        //  Assert: Verify albums are present.
+        StepVerifier.create(result)
+                .expectNextMatches(user -> {
+                    //  Verify user details
+                    assertEquals(userId, user.getId(), "User ID mismatch");
+                    assertEquals(userEntity.getFirstName(), user.getFirstName(), "First name mismatch");
+                    assertEquals(userEntity.getLastName(), user.getLastName(), "Last name mismatch");
+                    assertEquals(userEntity.getEmail(), user.getEmail(), "Email mismatch");
+
+                    //  Verify albums
+                    assertNotNull(user.getAlbums(), "Albums list should not be null");
+                    assertEquals(2, user.getAlbums().size(), "Incorrect number of albums");
+                    assertEquals("Summer Vacation", user.getAlbums().get(0).getTitle());
+                    assertEquals("Family Reunion", user.getAlbums().get(1).getTitle());
+                    return true;
+                })
+                .verifyComplete();
+
+        //  Verify repository call.
+        verify(userRepository).findById(userId);
     }
 
 }
