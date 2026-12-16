@@ -141,4 +141,35 @@ class UserServiceImplTest {
                 .verifyComplete();
     }
 
+    @Test
+    void testGetUserById_withExistingUser_returnsUserDto() {
+        //  Arrange
+        UUID userId = UUID.randomUUID();
+        UserEntity userEntity = new UserEntity();
+        userEntity.setId(userId);
+        userEntity.setFirstName("Андрей");
+        userEntity.setLastName("Борисов");
+        userEntity.setEmail("test@test.com");
+
+        when(userRepository.findById(userId)).thenReturn(Mono.just(userEntity));
+
+        //  Act
+        Mono<UserDto> result = userService.getUserById(userId, null, "jwt-token");
+
+        //  Assert
+        StepVerifier.create(result)
+                .expectNextMatches(userDto -> userDto.getId().equals(userId) &&
+                        userDto.getFirstName().equals(userEntity.getFirstName()) &&
+                        userDto.getLastName().equals(userEntity.getLastName()) &&
+                        userDto.getEmail().equals(userEntity.getEmail()) &&
+                        userDto.getAlbums() == null)
+                .verifyComplete();
+
+        //  Verify that findById() method was called once.
+        verify(userRepository, times(1)).findById(userId);
+
+        //  Verify that WebClient is not invoked when include is null.
+        verify(webClient, never()).get();
+    }
+
 }
