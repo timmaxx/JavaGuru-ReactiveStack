@@ -1,5 +1,6 @@
 package by.javaguru.users.controller;
 
+import by.javaguru.users.service.JwtService;
 import by.javaguru.users.service.UserService;
 import by.javaguru.users.service.dto.CreateUserDto;
 import by.javaguru.users.service.dto.UserDto;
@@ -9,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
@@ -21,20 +23,22 @@ import static org.mockito.Mockito.*;
 @WebFluxTest(UserController.class)
 class UserControllerTest {
 
-    //  Эта аннотация от SpringFramework, поэтому такой вид тестирования может показаться не юнит-тестами,
-    //  а интеграционным. Формально так и есть. Но исходя из того, что проект написан для SpringFramework,
-    //  такие тесты всё-же можно считать юнит-тестами.
+    @MockitoBean
+    ReactiveAuthenticationManager authenticationManager;
+
+    @MockitoBean
+    JwtService jwtService;
+
     @MockitoBean
     private UserService userService;
 
-    //  Эта аннотация тоже от SpringFramework, см. выше.
     @Autowired
     private WebTestClient webTestClient;
 
     @Test
     void testCreateUser_withValidRequest_returnsCreatedStatusAndUserDetails() {
 
-        // Arrange
+        //  Arrange
         CreateUserDto createUserDto = new CreateUserDto(
                 "Андрей",
                 "Борисов",
@@ -47,10 +51,11 @@ class UserControllerTest {
         UserDto expectedUserDto = new UserDto(
                 userId, createUserDto.getFirstName(), createUserDto.getLastName(), createUserDto.getEmail(), null);
 
+        //  Warning:(54, 45) Explicit type arguments can be inferred
         when(userService.createUser(Mockito.<Mono<CreateUserDto>>any()))
                 .thenReturn(Mono.just(expectedUserDto));
 
-        // Act Assert
+        //  Act Assert
         webTestClient
                 .post()
                 .uri("/users")
@@ -61,25 +66,29 @@ class UserControllerTest {
                 .expectHeader().location(expectedLocation)
                 .expectBody(UserDto.class)
                 .value(response -> {
+                    //  Warning:(69, 68) Method invocation 'getId' may produce 'NullPointerException'
                     assertEquals(expectedUserDto.getId(), response.getId());
                     assertEquals(expectedUserDto.getFirstName(), response.getFirstName());
                     assertEquals(expectedUserDto.getLastName(), response.getLastName());
                     assertEquals(expectedUserDto.getEmail(), response.getEmail());
                 });
 
-        verify(userService, times(1)).createUser(Mockito.<Mono<CreateUserDto>>any());
+        verify(userService, times(1))
+                .createUser(
+                        //  Warning:(75, 58) Explicit type arguments can be inferred
+                        Mockito.<Mono<CreateUserDto>>any());
     }
 
     @Test
     void testCreateUser_withInvalidRequest_returnsBadRequest() {
-        // Arrange
+        //  Arrange
         CreateUserDto invalidRequest = new CreateUserDto(
                 "Андрей",
                 "Борисов",
                 "javaguru.by@gmail.com",
                 "qwerty");
 
-        // Act & Assert
+        //  Act & Assert
         webTestClient
                 .post()
                 .uri("/users")
@@ -93,7 +102,7 @@ class UserControllerTest {
 
     @Test
     void testCreateUser_withEmptyFirstName_returnsBadRequest() {
-        // Arrange
+        //  Arrange
         CreateUserDto invalidRequest = new CreateUserDto(
                 "", // Empty first name
                 "Борисов",
@@ -101,7 +110,7 @@ class UserControllerTest {
                 "qwertyuiop"
         );
 
-        // Act & Assert
+        //  Act & Assert
         webTestClient
                 .post()
                 .uri("/users")
@@ -115,7 +124,7 @@ class UserControllerTest {
 
     @Test
     void testCreateUser_whenServiceThrowsException_returnsInternalServerErrorWithExpectedStructure() {
-        // Arrange
+        //  Arrange
         CreateUserDto validRequest = new CreateUserDto(
                 "Андрей",
                 "Борисов",
@@ -125,7 +134,7 @@ class UserControllerTest {
         when(userService.createUser(any()))
                 .thenReturn(Mono.error(new RuntimeException("Service error")));
 
-        // Act & Assert
+        //  Act & Assert
         webTestClient
                 .post()
                 .uri("/users")
