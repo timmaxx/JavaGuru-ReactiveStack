@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
@@ -148,6 +149,25 @@ class UserControllerTest {
                 .jsonPath("$.detail").isEqualTo("Service error");
 
         verify(userService, times(1)).createUser(any());
+    }
+
+    @Test
+    void getUserById_whenServiceReturnsEmpty_shouldReturn404() {
+        UUID userId = UUID.randomUUID();
+        String jwt = "Bearer test.jwt.token";
+
+        when(userService.getUserById(eq(userId), isNull(), anyString()))
+                .thenReturn(Mono.empty());
+
+        webTestClient.get()
+                .uri("/users/{id}", userId)
+                .header(HttpHeaders.AUTHORIZATION, jwt)
+                .exchange()
+                .expectStatus().isNotFound()
+                .expectBody().isEmpty();
+
+        verify(userService, times(1)).getUserById(eq(userId), isNull(), anyString());
+        verifyNoMoreInteractions(userService);
     }
 
 }
