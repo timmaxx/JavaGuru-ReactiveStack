@@ -1,2 +1,11 @@
 Here you can read a JWT token and, by providing the private key, verify the token's signature.
 https://www.jwt.io/
+
+
+Напишите тест для GET /users/{id}:
+- когда userService.getUserById(id, null, jwt) возвращает Mono.empty(),
+- ожидание: 404 NOT_FOUND,
+- убедиться, что сервис вызывался 1 раз.
+
+Подсказка:
+    .expectStatus().isNotFound() + verify(userService, times(1))...
