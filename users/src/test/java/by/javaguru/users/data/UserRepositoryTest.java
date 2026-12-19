@@ -3,6 +3,8 @@ package by.javaguru.users.data;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.r2dbc.test.autoconfigure.DataR2dbcTest;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.r2dbc.core.DatabaseClient;
 import reactor.core.publisher.Flux;
 import reactor.test.StepVerifier;
@@ -108,6 +110,19 @@ class UserRepositoryTest {
         //  Act & Assert
         StepVerifier.create(userRepository.findByEmail(nonExistentEmail))
                 .expectNextCount(0)
+                .verifyComplete();
+    }
+
+    @Test
+    void testFindAllBy_withValidPageable_returnsPaginatedResults() {
+        //  Arrange
+        //  First page, page size = 2
+        Pageable pageable = PageRequest.of(0, 2);
+
+        //  Act & Assert
+        StepVerifier.create(userRepository.findAllBy(pageable))
+                //  Expect exactly 2 items on the first page
+                .expectNextCount(2)
                 .verifyComplete();
     }
 
