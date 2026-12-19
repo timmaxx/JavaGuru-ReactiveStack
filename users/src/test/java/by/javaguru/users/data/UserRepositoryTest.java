@@ -126,4 +126,18 @@ class UserRepositoryTest {
                 .verifyComplete();
     }
 
+    @Test
+    void testFindAllBy_withNonExistentPage_returnsEmptyFlux() {
+        //  Arrange
+        //  Second page, page size = 2 (no data exists here)
+        Pageable pageable = PageRequest.of(1, 2);
+
+        //  Act & Assert
+        StepVerifier.create(userRepository.findAllBy(pageable))
+                //  Expect no items on the second page
+                .expectNextCount(0)
+                .expectComplete()
+                .verify();
+    }
+
 }
