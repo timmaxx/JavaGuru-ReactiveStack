@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
@@ -52,7 +53,7 @@ class UserControllerTest {
                 userId, createUserDto.getFirstName(), createUserDto.getLastName(), createUserDto.getEmail(), null);
 
         //  Warning:(54, 45) Explicit type arguments can be inferred
-        when(userService.createUser(Mockito.<Mono<CreateUserDto>>any()))
+        when(userService.createUser(Mockito.any()))
                 .thenReturn(Mono.just(expectedUserDto));
 
         //  Act Assert
@@ -74,9 +75,7 @@ class UserControllerTest {
                 });
 
         verify(userService, times(1))
-                .createUser(
-                        //  Warning:(75, 58) Explicit type arguments can be inferred
-                        Mockito.<Mono<CreateUserDto>>any());
+                .createUser(Mockito.any());
     }
 
     @Test
@@ -148,6 +147,27 @@ class UserControllerTest {
                 .jsonPath("$.detail").isEqualTo("Service error");
 
         verify(userService, times(1)).createUser(any());
+    }
+
+    @Test
+    void testGetUser_whenUserDoesntExist_returnsNotFound() {
+        //  Arrange
+        UUID userId = UUID.randomUUID();
+        String expectedLocation = "/users/" + userId;
+        when(userService.getUserById(any(), any(), any()))
+                .thenReturn(Mono.empty());
+
+        //  Act
+        webTestClient
+                .get()
+                .uri(expectedLocation)
+                .header(HttpHeaders.AUTHORIZATION, "")
+                .exchange()
+        //  Assert
+                .expectStatus().isNotFound();
+
+        verify(userService, times(1))
+                .getUserById(any(), any(), any());
     }
 
 }
