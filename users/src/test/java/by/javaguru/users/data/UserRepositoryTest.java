@@ -24,22 +24,14 @@ import java.util.UUID;
 //  -   @Component, @Service, @Configuration (если не касается R2DBC)
 //  -   Flyway (он JDBC-based)
 @DataR2dbcTest
-//  Для @TestInstance по умолчанию TestInstance.Lifecycle.PER_METHOD.
-//  Но здесь сделаем TestInstance.Lifecycle.PER_CLASS.
-//  Тогда @BeforeAll будет выполнен 1 раз и не надо его делать static.
-//  TimMax: зачем???
-//@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class UserRepositoryTest {
-
-    @Autowired
-    static private DatabaseClient databaseClient;
 
     @Autowired
     private UserRepository userRepository;
 
     //  @BeforeAll должен быть static, но см. выше.
     @BeforeAll
-    static void setUp() {
+    static void setUp(@Autowired DatabaseClient databaseClient) {
         UserEntity user1 = new UserEntity();
         user1.setId(UUID.randomUUID());
         user1.setFirstName("Андрей");
@@ -84,7 +76,7 @@ class UserRepositoryTest {
 
     //  Подчистим результаты после теста.
     @AfterAll
-    static void tearDown() {
+    static void tearDown(@Autowired DatabaseClient databaseClient) {
         databaseClient.sql("TRUNCATE TABLE users")
                 .then()
                 .as(StepVerifier::create)
