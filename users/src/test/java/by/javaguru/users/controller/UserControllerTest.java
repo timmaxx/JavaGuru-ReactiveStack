@@ -154,7 +154,7 @@ class UserControllerTest {
         //  Arrange
         UUID userId = UUID.randomUUID();
         String expectedLocation = "/users/" + userId;
-        when(userService.getUserById(any(), any(), any()))
+        when(userService.getUserById(eq(userId), any(), any()))
                 .thenReturn(Mono.empty());
 
         //  Act
@@ -164,10 +164,12 @@ class UserControllerTest {
                 .header(HttpHeaders.AUTHORIZATION, "")
                 .exchange()
         //  Assert
-                .expectStatus().isNotFound();
+                .expectStatus().isNotFound()
+                .expectBody().isEmpty();
 
         verify(userService, times(1))
                 .getUserById(any(), any(), any());
+        verifyNoMoreInteractions(userService);
     }
 
 }
