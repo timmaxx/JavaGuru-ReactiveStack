@@ -28,18 +28,18 @@ import java.util.UUID;
 //  Но здесь сделаем TestInstance.Lifecycle.PER_CLASS.
 //  Тогда @BeforeAll будет выполнен 1 раз и не надо его делать static.
 //  TimMax: зачем???
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+//@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class UserRepositoryTest {
 
     @Autowired
-    private DatabaseClient databaseClient;
+    static private DatabaseClient databaseClient;
 
     @Autowired
     private UserRepository userRepository;
 
     //  @BeforeAll должен быть static, но см. выше.
     @BeforeAll
-    void setUp() {
+    static void setUp() {
         UserEntity user1 = new UserEntity();
         user1.setId(UUID.randomUUID());
         user1.setFirstName("Андрей");
@@ -84,7 +84,7 @@ class UserRepositoryTest {
 
     //  Подчистим результаты после теста.
     @AfterAll
-    void tearDown() {
+    static void tearDown() {
         databaseClient.sql("TRUNCATE TABLE users")
                 .then()
                 .as(StepVerifier::create)
