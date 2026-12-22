@@ -1,2 +1,11 @@
 Here you can read a JWT token and, by providing the private key, verify the token's signature.
 https://www.jwt.io/
+
+
+Напишите тест на негативный кейс WebClient:
+- userRepository.findById() возвращает пользователя
+- WebClient “падает” (например, bodyToFlux возвращает Flux.error(...))
+- ожидается: метод getUserById(..., true, jwt) возвращает UserDto без albums (или albums=null), и поток завершается успешно
+
+
+Подсказка: у вас уже есть .onErrorResume(e -> Mono.just(userDto)) — тест должен это зафиксировать.
