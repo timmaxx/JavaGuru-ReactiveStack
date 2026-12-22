@@ -1,2 +1,11 @@
 Here you can read a JWT token and, by providing the private key, verify the token's signature.
 https://www.jwt.io/
+
+
+Напишите тест на пагинацию:
+- вставьте 3 пользователя;
+- запросите PageRequest.of(0, 2) → ожидайте 2;
+- запросите PageRequest.of(1, 2) → ожидайте 1.
+
+
+Подсказка: expectNextCount(2) и expectNextCount(1)
