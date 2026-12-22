@@ -54,15 +54,22 @@ class UserRepositoryTest {
         user2.setEmail("javaguru2.by@gmail.com");
         user2.setPassword("qwertyuiop");
 
+        UserEntity user3 = new UserEntity();
+        user3.setId(UUID.randomUUID());
+        user3.setFirstName("Андрей");
+        user3.setLastName("Борисов");
+        user3.setEmail("javaguru3.by@gmail.com");
+        user3.setPassword("qwertyuiop");
+
         String insertSql =
                 "INSERT INTO users " +
                         "(id, first_name, last_name, email, password) " +
                         "VALUES " +
                         "(:id, :firstName, :lastName, :email, :password)";
 
-        //  Делаем поток из двух элементов.
-        Flux.just(user1, user2)
-                //  Для каждого из user1, user2 вызываем sql
+        //  Делаем поток из трех элементов.
+        Flux.just(user1, user2, user3)
+                //  Для каждого из user1, user2, user3 вызываем sql
                 .concatMap(userEntity -> databaseClient.sql(insertSql)
                         //  И привязываем значения к полям.
                         .bind("id", userEntity.getId())
@@ -114,30 +121,27 @@ class UserRepositoryTest {
     }
 
     @Test
-    void testFindAllBy_withValidPageable_returnsPaginatedResults() {
+    void testFindAllBy_WithPageRequestOf_0_2_returnsFluxWith2Elements() {
         //  Arrange
-        //  First page, page size = 2
         Pageable pageable = PageRequest.of(0, 2);
 
         //  Act & Assert
         StepVerifier.create(userRepository.findAllBy(pageable))
-                //  Expect exactly 2 items on the first page
+                //  Expect exactly 2 items on the zero page.
                 .expectNextCount(2)
                 .verifyComplete();
     }
 
     @Test
-    void testFindAllBy_withNonExistentPage_returnsEmptyFlux() {
+    void testFindAllBy_WithPageRequestOf_1_2_returnsFluxWith1Element() {
         //  Arrange
-        //  Second page, page size = 2 (no data exists here)
         Pageable pageable = PageRequest.of(1, 2);
 
         //  Act & Assert
         StepVerifier.create(userRepository.findAllBy(pageable))
-                //  Expect no items on the second page
-                .expectNextCount(0)
-                .expectComplete()
-                .verify();
+                //  Expect exactly 1 item on the first page.
+                .expectNextCount(1)
+                .verifyComplete();
     }
 
 }
