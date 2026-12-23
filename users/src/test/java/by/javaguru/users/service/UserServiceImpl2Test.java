@@ -89,12 +89,26 @@ class UserServiceImpl2Test {
                         userDto.getEmail().equals(userEntity.getEmail()) &&
                         userDto.getAlbums() == null)
 */
+/*
                 //  assertNext — стандарт для проверки сложных объектов с несколькими полями
                 .assertNext(userDto -> {
                     assertThat(userDto.getId()).isEqualTo(userId);
                     assertThat(userDto.getFirstName()).isEqualTo(userEntity.getFirstName());
                     assertThat(userDto.getLastName()).isEqualTo(userEntity.getLastName());
                     assertThat(userDto.getEmail()).isEqualTo(userEntity.getEmail());
+                    assertThat(userDto.getAlbums()).isNull();
+                })
+*/
+                //  Ещё один вариант.
+                //  В AssertJ для глубокого сравнения полей двух разных объектов (например, UserDto и UserEntity)
+                //  без ручного перечисления каждого геттера используется метод .usingRecursiveComparison().
+                //  Он автоматически сопоставит все одноимённые поля (id, firstName, lastName, email) и проверит их значения.
+                .assertNext(userDto -> {
+                    assertThat(userDto)
+                            .usingRecursiveComparison()
+                            //  игнорируем поле, которого нет в UserEntity
+                            .ignoringFields("albums")
+                            .isEqualTo(userEntity);
                     assertThat(userDto.getAlbums()).isNull();
                 })
                 .verifyComplete();
