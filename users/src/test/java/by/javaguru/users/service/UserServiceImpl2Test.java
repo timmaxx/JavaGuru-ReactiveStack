@@ -18,6 +18,7 @@ import reactor.test.StepVerifier;
 
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -78,11 +79,24 @@ class UserServiceImpl2Test {
 
         //  Assert
         StepVerifier.create(result)
-                .expectNextMatches(userDto -> userDto.getId().equals(userId) &&
+/*              //  Оба варианта проверяют одно и то же,
+                //  но способ с assertNext гораздо лучше для отладки и защиты от NullPointerException.
+                //  expectNextMatches — удобно использовать только для простых одиночных проверок.
+                .expectNextMatches(userDto ->
+                        userDto.getId().equals(userId) &&
                         userDto.getFirstName().equals(userEntity.getFirstName()) &&
                         userDto.getLastName().equals(userEntity.getLastName()) &&
                         userDto.getEmail().equals(userEntity.getEmail()) &&
                         userDto.getAlbums() == null)
+*/
+                //  assertNext — стандарт для проверки сложных объектов с несколькими полями
+                .assertNext(userDto -> {
+                    assertThat(userDto.getId()).isEqualTo(userId);
+                    assertThat(userDto.getFirstName()).isEqualTo(userEntity.getFirstName());
+                    assertThat(userDto.getLastName()).isEqualTo(userEntity.getLastName());
+                    assertThat(userDto.getEmail()).isEqualTo(userEntity.getEmail());
+                    assertThat(userDto.getAlbums()).isNull();
+                })
                 .verifyComplete();
 
         //  Verify repository call.
